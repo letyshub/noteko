@@ -23,6 +23,7 @@ updates:
           - vite-*
           - '@vitejs/*'
           - vitest
+          - '@vitest/*'
           - typescript
           - tsx
       linting:
