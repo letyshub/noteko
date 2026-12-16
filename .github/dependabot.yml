@@ -53,6 +53,11 @@ updates:
       # better-sqlite3 major bumps may break native module ABI compatibility
       - dependency-name: better-sqlite3
         update-types: ['version-update:semver-major']
+      # eslint-plugin-react does not yet support ESLint 10 peer dependency
+      - dependency-name: eslint
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@eslint/js'
+        update-types: ['version-update:semver-major']
 
   # GitHub Actions
   - package-ecosystem: github-actions
