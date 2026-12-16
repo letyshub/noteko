@@ -70,10 +70,9 @@ export const cascadeDeleteProject = (id: number) => {
 
       // Chat messages → conversations
       const convRows = sqlite
-        .prepare<
-          number[],
-          { id: number }
-        >(`SELECT id FROM chat_conversations WHERE document_id IN (${docPlaceholders})`)
+        .prepare<number[], { id: number }>(
+          `SELECT id FROM chat_conversations WHERE document_id IN (${docPlaceholders})`,
+        )
         .all(...docIds)
       const convIds = convRows.map((c) => c.id)
 

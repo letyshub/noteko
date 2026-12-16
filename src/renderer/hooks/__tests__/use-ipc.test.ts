@@ -17,12 +17,10 @@ describe('useIpc', () => {
 
   it('should set data on successful response', async () => {
     const mockData = [{ id: 1, name: 'Test' }]
-    const fetcher = vi.fn(
-      async (): Promise<IpcResult<typeof mockData>> => ({
-        success: true,
-        data: mockData,
-      }),
-    )
+    const fetcher = vi.fn(async (): Promise<IpcResult<typeof mockData>> => ({
+      success: true,
+      data: mockData,
+    }))
 
     const { result } = renderHook(() => useIpc(fetcher))
 
@@ -40,12 +38,10 @@ describe('useIpc', () => {
       code: 'NOT_FOUND',
       message: 'Resource not found',
     }
-    const fetcher = vi.fn(
-      async (): Promise<IpcResult<string>> => ({
-        success: false,
-        error: ipcError,
-      }),
-    )
+    const fetcher = vi.fn(async (): Promise<IpcResult<string>> => ({
+      success: false,
+      error: ipcError,
+    }))
 
     const { result } = renderHook(() => useIpc(fetcher))
 
