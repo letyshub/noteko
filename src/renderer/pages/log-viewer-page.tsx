@@ -44,8 +44,9 @@ export function LogViewerPage() {
     dateRange: 'all',
   })
 
-  // All loaded logs (supports pagination append)
-  const [allLogs, setAllLogs] = useState<AppLogDto[]>([])
+  // Extra logs from real-time streaming and pagination append
+  const [streamedLogs, setStreamedLogs] = useState<AppLogDto[]>([])
+  const [appendedLogs, setAppendedLogs] = useState<AppLogDto[]>([])
   const [loadingMore, setLoadingMore] = useState(false)
 
   // Auto-scroll toggle
@@ -75,21 +76,14 @@ export function LogViewerPage() {
   // Mutation for clearing logs
   const { mutate: clearMutate } = useIpcMutation()
 
-  // Sync fetched logs into allLogs state
-  useEffect(() => {
-    if (logResult) {
-      if (filters.page === 1) {
-        setAllLogs(logResult.logs)
-      } else {
-        setAllLogs((prev) => [...prev, ...logResult.logs])
-      }
-    }
-  }, [logResult, filters.page])
+  // Combine streamed, initial fetched, and paginated logs
+  const allLogs = [...streamedLogs, ...(logResult?.logs ?? []), ...appendedLogs]
 
   // Handle filter changes - reset to page 1
   const handleFiltersChange = useCallback((newFilters: LogFilterInput) => {
     setFilters({ ...newFilters, page: 1, limit: 100 })
-    setAllLogs([])
+    setStreamedLogs([])
+    setAppendedLogs([])
   }, [])
 
   // Load more handler
@@ -99,7 +93,7 @@ export function LogViewerPage() {
     try {
       const result = await window.electronAPI['db:logs:list']({ ...filters, page: nextPage })
       if (result.success) {
-        setAllLogs((prev) => [...prev, ...result.data.logs])
+        setAppendedLogs((prev) => [...prev, ...result.data.logs])
         setFilters((prev) => ({ ...prev, page: nextPage }))
       }
     } finally {
@@ -111,7 +105,7 @@ export function LogViewerPage() {
   useEffect(() => {
     const listener = window.electronAPI.on('logs:new', (event) => {
       if (autoScroll) {
-        setAllLogs((prev) => [event.log, ...prev])
+        setStreamedLogs((prev) => [event.log, ...prev])
         // Optimistic stats update
         refetchStats()
       }
@@ -162,7 +156,8 @@ export function LogViewerPage() {
     const result = await clearMutate(() => window.electronAPI['db:logs:clear']())
     if (result !== null) {
       toast.success('Logs cleared')
-      setAllLogs([])
+      setStreamedLogs([])
+      setAppendedLogs([])
       setFilters((prev) => ({ ...prev, page: 1 }))
       refetchLogs()
       refetchStats()

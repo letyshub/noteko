@@ -75,19 +75,24 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
     return () => window.removeEventListener('keydown', handleKeydown)
   }, [open, onOpenChange])
 
-  // ---------------------------------------------------------------------------
-  // Load recent searches and projects when dialog opens with empty query
-  // ---------------------------------------------------------------------------
-  useEffect(() => {
-    if (!open) return
-
-    // Reset state on open
+  const [prevOpen, setPrevOpen] = useState(open)
+  if (open && !prevOpen) {
+    setPrevOpen(true)
     setQuery('')
     setResults([])
     setTotal(0)
     setIsLoading(false)
     setFilters({})
     setShowFilters(false)
+  } else if (!open && prevOpen) {
+    setPrevOpen(false)
+  }
+
+  // ---------------------------------------------------------------------------
+  // Load recent searches and projects when dialog opens with empty query
+  // ---------------------------------------------------------------------------
+  useEffect(() => {
+    if (!open) return
 
     // Fetch recent searches
     window.electronAPI['db:search:recent-list']().then((result) => {
@@ -153,12 +158,15 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
   )
 
   // Re-search when filters change (if query is active)
-  useEffect(() => {
-    if (query.length >= 2) {
-      performSearch(query, filters)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filters])
+  const handleFiltersChange = useCallback(
+    (nextFilters: SearchFilters) => {
+      setFilters(nextFilters)
+      if (query.length >= 2) {
+        performSearch(query, nextFilters)
+      }
+    },
+    [query, performSearch],
+  )
 
   // ---------------------------------------------------------------------------
   // Result selection
@@ -229,7 +237,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
         </div>
       )}
 
-      {showFilters && <SearchFiltersBar filters={filters} onFiltersChange={setFilters} projects={projects} />}
+      {showFilters && <SearchFiltersBar filters={filters} onFiltersChange={handleFiltersChange} projects={projects} />}
 
       <CommandList>
         {/* Loading state */}

@@ -19,26 +19,7 @@ export function OllamaSettings({ settings }: OllamaSettingsProps) {
   const [modelCount, setModelCount] = useState(0)
   const [testing, setTesting] = useState(false)
   const [saving, setSaving] = useState(false)
-  const [loadingModels, setLoadingModels] = useState(false)
-
-  // Fetch models and check health on mount
-  useEffect(() => {
-    fetchModels()
-    checkHealthOnMount()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  const checkHealthOnMount = useCallback(async () => {
-    try {
-      const result = await window.electronAPI['ai:health-check']()
-      if (result.success) {
-        setConnected(result.data.connected)
-        setModelCount(result.data.models.length)
-      }
-    } catch {
-      // Health check failed silently on mount
-    }
-  }, [])
+  const [loadingModels, setLoadingModels] = useState(true)
 
   const fetchModels = useCallback(async () => {
     setLoadingModels(true)
@@ -53,6 +34,34 @@ export function OllamaSettings({ settings }: OllamaSettingsProps) {
     } finally {
       setLoadingModels(false)
     }
+  }, [])
+
+  // Fetch models and check health on mount
+  useEffect(() => {
+    window.electronAPI['ai:list-models']()
+      .then((result) => {
+        if (result.success) {
+          setModels(result.data)
+          setModelCount(result.data.length)
+        }
+      })
+      .catch(() => {
+        // Models not available
+      })
+      .finally(() => {
+        setLoadingModels(false)
+      })
+
+    window.electronAPI['ai:health-check']()
+      .then((result) => {
+        if (result.success) {
+          setConnected(result.data.connected)
+          setModelCount(result.data.models.length)
+        }
+      })
+      .catch(() => {
+        // Health check failed silently on mount
+      })
   }, [])
 
   const handleTestConnection = useCallback(async () => {
