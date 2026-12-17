@@ -223,8 +223,8 @@ describe('ImageViewer drag-to-pan interaction', () => {
     // The container that handles mouse events is the parent of the img
     const container = img.parentElement!
 
-    // Initial transform should have translate(0px, 0px)
-    expect(img.style.transform).toContain('translate(0px, 0px)')
+    // Initial transform should have translate(0px) / translate(0px, 0px)
+    expect(img.style.transform).toMatch(/translate\(0px(?:, 0px)?\)/)
 
     // Simulate mousedown at (100, 100)
     fireEvent.mouseDown(container, { clientX: 100, clientY: 100 })
@@ -418,7 +418,7 @@ describe('ImageViewer double-click resets zoom and position', () => {
     fireEvent.doubleClick(container)
 
     // Position should reset to (0, 0) and zoom to 100%
-    expect(img.style.transform).toContain('translate(0px, 0px)')
+    expect(img.style.transform).toMatch(/translate\(0px(?:, 0px)?\)/)
     expect(screen.getByText('100%')).toBeInTheDocument()
   })
 })
